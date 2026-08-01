@@ -15,7 +15,15 @@ export const PORT = Number(process.env.PORT || 3000);
 // because the Instagram Graph API downloads the video from a URL you host.
 export const PUBLIC_BASE_URL = process.env.PUBLIC_BASE_URL || `http://localhost:${PORT}`;
 
-export const ANTHROPIC_MODEL = process.env.ANTHROPIC_MODEL || 'claude-opus-5';
+// AI provider selection — see src/services/llm.js.
+// 'anthropic' (default) or 'openai' (any OpenAI-compatible API: OpenAI,
+// OpenRouter, Groq, DeepSeek, local Ollama, ...).
+export const LLM_PROVIDER = (process.env.LLM_PROVIDER || 'anthropic').toLowerCase();
+export const LLM_MODEL =
+  process.env.LLM_MODEL ||
+  process.env.ANTHROPIC_MODEL ||
+  (LLM_PROVIDER === 'anthropic' ? 'claude-opus-5' : '');
+export const OPENAI_BASE_URL = (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
 
 // External binaries used by the pipeline.
 export const YTDLP_BIN = process.env.YTDLP_BIN || 'yt-dlp';

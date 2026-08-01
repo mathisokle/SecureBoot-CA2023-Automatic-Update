@@ -1,0 +1,16 @@
+# Reverse proxy with automatic HTTPS (required for Instagram publishing).
+# Install Caddy, point your domain's DNS at the VPS, then:
+#   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
+# and set PUBLIC_BASE_URL=https://clips.example.com in clipflow.env.
+
+clips.example.com {
+	reverse_proxy localhost:3000
+
+	# The dashboard has no built-in login — protect it. Instagram only needs
+	# /media/clips/* to be public, so keep that path open for the Graph API.
+	@dashboard not path /media/clips/*
+	basic_auth @dashboard {
+		# Generate the hash with: caddy hash-password
+		admin JDJhJDE0JHJlcGxhY2UtbWUtd2l0aC1hLXJlYWwtaGFzaA
+	}
+}

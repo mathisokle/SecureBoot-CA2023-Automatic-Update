@@ -12,33 +12,89 @@ Everything runs on a schedule — create a campaign, connect your accounts, and 
 
 ## Requirements
 
-- Node.js ≥ 20
+- Node.js ≥ 22
 - [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) and [`ffmpeg`](https://ffmpeg.org/) on `PATH`
-- An Anthropic API key (`ANTHROPIC_API_KEY`)
+- An LLM API key — Anthropic, **or any OpenAI-compatible provider** (OpenAI, OpenRouter, Groq, DeepSeek, local Ollama, …)
 
-## Quick start
+## Quick start (local, on your computer)
 
 ```bash
 cd clip-automation
 npm install
-export ANTHROPIC_API_KEY=sk-ant-...
+cp .env.example .env     # then edit .env: pick your AI provider + model
 npm start
 # open http://localhost:3000
 ```
 
 Create a campaign, then press **▶ Run cycle now** (or wait for the scheduler — every 10 minutes by default).
 
+## Choosing the AI model
+
+The clipper talks to the model through a small provider layer (`src/services/llm.js`), so you can swap models without touching code — just set env vars in `.env`:
+
+```bash
+# Any OpenAI-compatible API:
+LLM_PROVIDER=openai
+OPENAI_API_KEY=sk-...
+OPENAI_BASE_URL=https://api.openai.com/v1   # or openrouter.ai/api/v1, api.groq.com/openai/v1, ...
+LLM_MODEL=gpt-4.1
+
+# Free & local with Ollama (good for testing on your own computer):
+LLM_PROVIDER=openai
+OPENAI_API_KEY=ollama
+OPENAI_BASE_URL=http://localhost:11434/v1
+LLM_MODEL=llama3.1:70b
+
+# Or Anthropic:
+LLM_PROVIDER=anthropic
+ANTHROPIC_API_KEY=sk-ant-...
+LLM_MODEL=claude-opus-5
+```
+
+Clip quality depends heavily on the model — small local models will pick weaker segments and write blander captions than frontier models. The Settings tab shows which provider/model is active.
+
 ## Configuration (environment variables)
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | — | Required for AI clip selection + captions |
-| `ANTHROPIC_MODEL` | `claude-opus-5` | Claude model used by the clipper |
+| `LLM_PROVIDER` | `anthropic` | `anthropic` or `openai` (= any OpenAI-compatible API) |
+| `LLM_MODEL` | `claude-opus-5` (anthropic only) | Model used for clip selection + captions |
+| `ANTHROPIC_API_KEY` | — | Key when `LLM_PROVIDER=anthropic` |
+| `OPENAI_API_KEY` / `OPENAI_BASE_URL` | — / `https://api.openai.com/v1` | Key + endpoint when `LLM_PROVIDER=openai` |
 | `PORT` | `3000` | Web server port |
 | `PUBLIC_BASE_URL` | `http://localhost:PORT` | Public HTTPS URL of this server — **required for Instagram**, whose API downloads videos from a URL you host |
 | `SCHEDULER_INTERVAL_MINUTES` | `10` | How often campaigns are scanned |
 | `YTDLP_BIN` / `FFMPEG_BIN` | `yt-dlp` / `ffmpeg` | Binary paths |
 | `CLIPFLOW_DATA_DIR` | `./data` | Where the DB, downloads, and rendered clips live |
+
+## Deploying to a VPS
+
+Files in `deploy/` cover a standard Ubuntu/Debian VPS setup:
+
+```bash
+# 1. Install dependencies
+sudo apt install -y ffmpeg nodejs npm
+sudo curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp -o /usr/local/bin/yt-dlp
+sudo chmod +x /usr/local/bin/yt-dlp
+
+# 2. Install the app
+sudo useradd -r -m -d /opt/clipflow clipflow
+sudo -u clipflow git clone <your-repo> /opt/clipflow/app
+cd /opt/clipflow/app/clip-automation && sudo -u clipflow npm install --omit=dev
+sudo -u clipflow cp .env.example /opt/clipflow/clipflow.env   # then edit it
+
+# 3. Run as a service
+sudo cp deploy/clipflow.service /etc/systemd/system/
+#    (adjust WorkingDirectory to /opt/clipflow/app/clip-automation if you cloned there)
+sudo systemctl daemon-reload && sudo systemctl enable --now clipflow
+
+# 4. HTTPS + login (required for Instagram; strongly recommended anyway)
+sudo apt install -y caddy
+sudo cp deploy/Caddyfile /etc/caddy/Caddyfile   # edit domain + password hash
+sudo systemctl reload caddy
+```
+
+Then set `PUBLIC_BASE_URL=https://your-domain` in `clipflow.env` and restart. **The dashboard has no built-in authentication** — never expose port 3000 directly on a VPS; keep it behind the Caddy `basic_auth` block (or an equivalent Nginx setup).
 
 ## Connecting the platforms (Settings tab)
 

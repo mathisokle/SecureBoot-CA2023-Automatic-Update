@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { api } from './routes/api.js';
 import { startScheduler } from './services/scheduler.js';
 import { PORT, CLIPS_DIR } from './config.js';
+import { describeProvider, providerConfigured } from './services/llm.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -18,8 +19,9 @@ app.use(express.static(path.join(__dirname, '..', 'public')));
 
 app.listen(PORT, () => {
   console.log(`ClipFlow dashboard running at http://localhost:${PORT}`);
-  if (!process.env.ANTHROPIC_API_KEY) {
-    console.warn('[warn] ANTHROPIC_API_KEY is not set — AI clip selection will fail until it is.');
+  console.log(`[llm] provider: ${describeProvider()}`);
+  if (!providerConfigured()) {
+    console.warn('[warn] AI provider is not fully configured — clip selection will fail. See README (AI provider).');
   }
   startScheduler();
 });

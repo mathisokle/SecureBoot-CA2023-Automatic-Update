@@ -176,9 +176,9 @@ async function loadUploads() {
 // ---------- Settings ----------
 async function loadSettings() {
   const s = await api('/settings');
-  $('#anthropic-note').innerHTML = s.anthropic_key_set
-    ? '✅ Anthropic API key detected — AI clip selection is enabled.'
-    : '⚠️ <b>ANTHROPIC_API_KEY is not set</b> on the server. Set it in the environment and restart — the AI clipper needs it.';
+  $('#anthropic-note').innerHTML = s.ai_configured
+    ? `✅ AI provider configured: <b>${esc(s.ai_provider)}</b>`
+    : `⚠️ <b>AI provider not configured</b> (${esc(s.ai_provider)}). Set LLM_PROVIDER / LLM_MODEL and the matching API key in the server environment — see README.`;
   const form = $('#settings-form');
   for (const el of form.elements) {
     if (el.name && s[el.name] !== undefined) el.value = s[el.name];

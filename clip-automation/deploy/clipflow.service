@@ -1,0 +1,27 @@
+# systemd unit for running ClipFlow on a VPS.
+# Install:
+#   sudo cp deploy/clipflow.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now clipflow
+[Unit]
+Description=ClipFlow AI clip distribution
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=clipflow
+WorkingDirectory=/opt/clipflow/clip-automation
+# All configuration lives in the env file (copy .env.example → /opt/clipflow/clipflow.env)
+EnvironmentFile=/opt/clipflow/clipflow.env
+ExecStart=/usr/bin/node src/server.js
+Restart=on-failure
+RestartSec=10
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/opt/clipflow
+
+[Install]
+WantedBy=multi-user.target

@@ -1,8 +1,5 @@
-import Anthropic from '@anthropic-ai/sdk';
-import { ANTHROPIC_MODEL } from '../config.js';
+import { completeJSON } from './llm.js';
 import { transcriptToPromptText } from './transcriber.js';
-
-const client = new Anthropic();
 
 const CLIP_SCHEMA = {
   type: 'object',
@@ -75,32 +72,21 @@ Selection rules:
 export async function selectClips({ transcript, videoTitle, campaign }) {
   const promptText = transcriptToPromptText(transcript);
 
-  const response = await client.messages.create({
-    model: ANTHROPIC_MODEL,
-    max_tokens: 16000,
+  const result = await completeJSON({
     system: SYSTEM_PROMPT,
-    output_config: { format: { type: 'json_schema', schema: CLIP_SCHEMA } },
-    messages: [
-      {
-        role: 'user',
-        content:
-          `Video title: ${videoTitle || 'unknown'}\n` +
-          `Requested number of clips: ${campaign.clips_per_video}\n` +
-          `Clip duration: ${campaign.min_clip_seconds}-${campaign.max_clip_seconds} seconds\n` +
-          (campaign.style_prompt ? `Extra guidance from the campaign owner: ${campaign.style_prompt}\n` : '') +
-          `\nTimestamped transcript (format "[start-end] text", seconds):\n\n${promptText}\n\n` +
-          `Return the best ${campaign.clips_per_video} clips (fewer if the material genuinely ` +
-          `does not support that many strong clips).`,
-      },
-    ],
+    schema: CLIP_SCHEMA,
+    user:
+      `Video title: ${videoTitle || 'unknown'}\n` +
+      `Requested number of clips: ${campaign.clips_per_video}\n` +
+      `Clip duration: ${campaign.min_clip_seconds}-${campaign.max_clip_seconds} seconds\n` +
+      (campaign.style_prompt ? `Extra guidance from the campaign owner: ${campaign.style_prompt}\n` : '') +
+      `\nTimestamped transcript (format "[start-end] text", seconds):\n\n${promptText}\n\n` +
+      `Return the best ${campaign.clips_per_video} clips (fewer if the material genuinely ` +
+      `does not support that many strong clips).`,
   });
 
-  if (response.stop_reason === 'refusal') {
-    throw new Error('AI clip selection was refused for this content');
-  }
-  const text = response.content.find((b) => b.type === 'text')?.text;
-  if (!text) throw new Error('AI returned no clip data');
-  const { clips } = JSON.parse(text);
+  const clips = Array.isArray(result.clips) ? result.clips : [];
+  if (!clips.length) throw new Error('AI returned no clip data');
 
   // Sanity-clamp durations and ordering; drop degenerate segments.
   return clips

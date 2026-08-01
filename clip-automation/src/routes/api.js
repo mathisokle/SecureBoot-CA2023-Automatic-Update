@@ -3,6 +3,7 @@ import { db, getSetting, setSetting } from '../db.js';
 import { runCycle } from '../services/scheduler.js';
 import { approveClip, processVideo } from '../services/pipeline.js';
 import { exchangeYouTubeCode } from '../uploaders/youtube.js';
+import { describeProvider, providerConfigured } from '../services/llm.js';
 
 export const api = Router();
 
@@ -153,7 +154,8 @@ api.get('/settings', (req, res) => {
     out[key] = val ? (SECRET_KEYS.has(key) ? '••••••••' : val) : '';
     out[`${key}_set`] = Boolean(val);
   }
-  out.anthropic_key_set = Boolean(process.env.ANTHROPIC_API_KEY);
+  out.ai_configured = providerConfigured();
+  out.ai_provider = describeProvider();
   res.json(out);
 });
 
