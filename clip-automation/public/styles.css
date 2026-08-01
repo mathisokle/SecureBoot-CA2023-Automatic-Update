@@ -1,0 +1,87 @@
+* { box-sizing: border-box; margin: 0; }
+:root {
+  --bg: #0e1117; --panel: #171b24; --card: #1e2430; --border: #2b3242;
+  --text: #e6e9ef; --muted: #8b93a5; --accent: #6d5cff; --ok: #35c46f;
+  --warn: #e5a53a; --err: #e5584f;
+}
+body { background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+
+header {
+  display: flex; align-items: center; gap: 20px;
+  padding: 14px 22px; background: var(--panel); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 10;
+}
+.brand { font-size: 18px; }
+.brand .sub { color: var(--muted); font-size: 13px; margin-left: 6px; }
+nav { display: flex; gap: 4px; flex: 1; }
+.tab {
+  background: none; border: none; color: var(--muted); padding: 8px 14px;
+  border-radius: 8px; cursor: pointer; font-size: 14px;
+}
+.tab.active { background: var(--card); color: var(--text); }
+
+button.primary {
+  background: var(--accent); color: white; border: none; padding: 8px 16px;
+  border-radius: 8px; cursor: pointer; font-size: 14px;
+}
+button.primary:hover { filter: brightness(1.1); }
+button:not(.primary):not(.tab) {
+  background: var(--card); color: var(--text); border: 1px solid var(--border);
+  padding: 7px 14px; border-radius: 8px; cursor: pointer;
+}
+
+main { max-width: 1150px; margin: 0 auto; padding: 26px 22px; }
+.panel.hidden { display: none; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+  padding: 16px; display: flex; flex-direction: column; gap: 8px;
+}
+.card h3 { font-size: 16px; }
+.card .meta { color: var(--muted); font-size: 13px; }
+.card .stats { display: flex; gap: 14px; font-size: 13px; }
+.card .actions { display: flex; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.card video { width: 100%; border-radius: 8px; background: black; max-height: 340px; }
+
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px;
+  background: var(--border); color: var(--text); width: fit-content;
+}
+.badge.active, .badge.published, .badge.done { background: #143d28; color: var(--ok); }
+.badge.paused, .badge.rendered, .badge.queued, .badge.pending { background: #3d3214; color: var(--warn); }
+.badge.error, .badge.rejected { background: #3d1815; color: var(--err); }
+.badge.uploading, .badge.approved { background: #1d2440; color: #8fa2ff; }
+
+dialog {
+  background: var(--panel); color: var(--text); border: 1px solid var(--border);
+  border-radius: 14px; padding: 24px; width: min(560px, 92vw);
+}
+dialog::backdrop { background: rgba(0,0,0,.6); }
+form label { display: block; margin: 10px 0 4px; font-size: 14px; color: var(--muted); }
+form label.inline { display: inline-flex; align-items: center; gap: 6px; margin-right: 16px; color: var(--text); }
+input, select, textarea {
+  width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 10px; font: inherit; margin-top: 3px;
+}
+input[type="checkbox"] { width: auto; }
+fieldset { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
+legend { color: var(--muted); font-size: 13px; padding: 0 6px; }
+.row { display: flex; gap: 12px; }
+.row label { flex: 1; }
+.actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
+
+table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 12px; overflow: hidden; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 14px; }
+th { color: var(--muted); font-weight: 500; background: var(--panel); }
+
+.note { color: var(--muted); font-size: 13px; margin: 8px 0; }
+#settings-form h3 { margin: 22px 0 4px; }
+
+#toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+  background: var(--card); border: 1px solid var(--border); color: var(--text);
+  padding: 10px 20px; border-radius: 10px; opacity: 0; transition: opacity .3s; pointer-events: none;
+}
+#toast.show { opacity: 1; }

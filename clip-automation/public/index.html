@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClipFlow — AI Clip Distribution</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div class="brand">✂️ <strong>ClipFlow</strong> <span class="sub">AI clipping campaigns</span></div>
+  <nav>
+    <button data-tab="campaigns" class="tab active">Campaigns</button>
+    <button data-tab="clips" class="tab">Clip Review</button>
+    <button data-tab="uploads" class="tab">Uploads</button>
+    <button data-tab="settings" class="tab">Settings</button>
+  </nav>
+  <button id="run-now" class="primary">▶ Run cycle now</button>
+</header>
+
+<main>
+  <!-- Campaigns -->
+  <section id="tab-campaigns" class="panel">
+    <div class="panel-head">
+      <h2>Campaigns</h2>
+      <button id="new-campaign" class="primary">+ New campaign</button>
+    </div>
+    <div id="campaign-list" class="cards"></div>
+
+    <dialog id="campaign-dialog">
+      <form id="campaign-form" method="dialog">
+        <h3>New clipping campaign</h3>
+        <label>Name <input name="name" required placeholder="My podcast clips"></label>
+        <label>Source type
+          <select name="source_type">
+            <option value="channel">YouTube channel (watch for new uploads)</option>
+            <option value="video">Single YouTube video (existing content)</option>
+          </select>
+        </label>
+        <label>Source URL <input name="source_url" required placeholder="https://www.youtube.com/@channel or video URL"></label>
+        <fieldset>
+          <legend>Publish to</legend>
+          <label class="inline"><input type="checkbox" name="p_youtube" checked> YouTube Shorts</label>
+          <label class="inline"><input type="checkbox" name="p_instagram"> Instagram Reels</label>
+          <label class="inline"><input type="checkbox" name="p_tiktok"> TikTok</label>
+        </fieldset>
+        <div class="row">
+          <label>Clips per video <input name="clips_per_video" type="number" value="3" min="1" max="10"></label>
+          <label>Min sec <input name="min_clip_seconds" type="number" value="20" min="5"></label>
+          <label>Max sec <input name="max_clip_seconds" type="number" value="60" min="10"></label>
+        </div>
+        <label>Style guidance for the AI (optional)
+          <textarea name="style_prompt" rows="2" placeholder="e.g. Focus on controversial takes and personal stories. Captions in a casual tone."></textarea>
+        </label>
+        <label class="inline"><input type="checkbox" name="auto_publish"> Auto-publish (skip manual review)</label>
+        <div class="actions">
+          <button type="button" id="cancel-campaign">Cancel</button>
+          <button type="submit" class="primary">Create</button>
+        </div>
+      </form>
+    </dialog>
+  </section>
+
+  <!-- Clips -->
+  <section id="tab-clips" class="panel hidden">
+    <div class="panel-head">
+      <h2>Clip review</h2>
+      <select id="clip-filter">
+        <option value="">All statuses</option>
+        <option value="rendered" selected>Awaiting review</option>
+        <option value="approved">Approved</option>
+        <option value="published">Published</option>
+        <option value="rejected">Rejected</option>
+        <option value="error">Errors</option>
+      </select>
+    </div>
+    <div id="clip-list" class="cards"></div>
+  </section>
+
+  <!-- Uploads -->
+  <section id="tab-uploads" class="panel hidden">
+    <div class="panel-head"><h2>Uploads</h2></div>
+    <table id="upload-table">
+      <thead><tr><th>Clip</th><th>Platform</th><th>Status</th><th>Link</th><th>When</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <!-- Settings -->
+  <section id="tab-settings" class="panel hidden">
+    <div class="panel-head"><h2>Platform credentials</h2></div>
+    <p class="note" id="anthropic-note"></p>
+    <form id="settings-form">
+      <h3>YouTube (Shorts)</h3>
+      <div class="row">
+        <label>OAuth Client ID <input name="yt_client_id"></label>
+        <label>OAuth Client Secret <input name="yt_client_secret" type="password"></label>
+      </div>
+      <div class="row">
+        <label>Refresh token <input name="yt_refresh_token" type="password" placeholder="paste, or use OAuth code exchange below"></label>
+        <label>Privacy
+          <select name="yt_privacy"><option value="public">public</option><option value="unlisted">unlisted</option><option value="private">private</option></select>
+        </label>
+      </div>
+
+      <h3>Instagram (Reels)</h3>
+      <div class="row">
+        <label>IG Business User ID <input name="ig_user_id"></label>
+        <label>Long-lived access token <input name="ig_access_token" type="password"></label>
+      </div>
+      <p class="note">Instagram fetches videos from this server — PUBLIC_BASE_URL must be a public HTTPS URL.</p>
+
+      <h3>TikTok</h3>
+      <div class="row">
+        <label>Access token <input name="tiktok_access_token" type="password"></label>
+        <label>Privacy
+          <select name="tiktok_privacy"><option value="SELF_ONLY">SELF_ONLY (draft/test)</option><option value="PUBLIC_TO_EVERYONE">PUBLIC_TO_EVERYONE</option></select>
+        </label>
+      </div>
+
+      <div class="actions"><button type="submit" class="primary">Save settings</button></div>
+    </form>
+  </section>
+</main>
+
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
